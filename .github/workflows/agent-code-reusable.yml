@@ -168,7 +168,7 @@ jobs:
         with:
           use_bedrock: "true"
           github_token: ${{ secrets.AGENT_PR_TOKEN || github.token }}
-          claude_args: "--model ${{ inputs.bedrock_model }} --max-turns ${{ inputs.max_turns }}"
+          claude_args: "--model ${{ inputs.bedrock_model || 'us.anthropic.claude-sonnet-4-6' }} --max-turns ${{ inputs.max_turns }}"
           prompt: |
             Implement GitHub issue #${{ inputs.issue_number }} from `/tmp/issue.json` in this repository.
             This is automated coding pass #${{ inputs.pass_number }} of ${{ inputs.max_passes }} (after ${{ inputs.max_passes }} passes, unresolved issues are routed to human review).

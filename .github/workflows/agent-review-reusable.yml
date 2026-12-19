@@ -130,7 +130,7 @@ jobs:
         with:
           use_bedrock: "true"
           github_token: ${{ github.token }}
-          claude_args: "--model ${{ inputs.bedrock_model }} --max-turns ${{ inputs.max_turns }}"
+          claude_args: "--model ${{ inputs.bedrock_model || 'us.anthropic.claude-sonnet-4-6[1m]' }} --max-turns ${{ inputs.max_turns }}"
           prompt: |
             You are the dedicated Read-Only PR Review Agent reviewing pull request #${{ steps.pr.outputs.number }} (linked to issue #${{ steps.issue_link.outputs.issue_number || 'none' }}).
 
