@@ -167,7 +167,7 @@ jobs:
         uses: anthropics/claude-code-action@v1
         with:
           use_bedrock: "true"
-          github_token: ${{ secrets.AGENT_PR_TOKEN || github.token }}
+          github_token: ${{ github.token }}
           claude_args: "--model ${{ inputs.bedrock_model || 'us.anthropic.claude-sonnet-4-6' }} --max-turns ${{ inputs.max_turns }}"
           prompt: |
             Implement GitHub issue #${{ inputs.issue_number }} from `/tmp/issue.json` in this repository.
@@ -178,40 +178,22 @@ jobs:
             2. Work on branch `agent/issue-${{ inputs.issue_number }}`. If that branch or an open PR already exists (see `/tmp/existing-pr.json`), check out `origin/agent/issue-${{ inputs.issue_number }}` and address all PR review comments and failed CI checks instead of starting over. Never push directly to `main`.
             3. Global safety guardrails: Do NOT modify IAM admin/OIDC policies (`user-access-stack.ts`, `iam-stack.ts`, `github-deploy-access/`), `PersonalDatabaseStack` retention/logical IDs, existing `GenerateSecretString` templates, production secrets/tokens, or `.github/workflows/`. If the issue requires those, stop and post a comment explaining why human action is required.
             4. Verification: ${{ inputs.verify_instructions }}
-            5. Commit and push your changes to `agent/issue-${{ inputs.issue_number }}`. If no PR exists yet, open a pull request against `main` referencing `Closes #${{ inputs.issue_number }}`.
+            5. Commit and push your changes to `agent/issue-${{ inputs.issue_number }}` with a clear commit message that includes `Closes #${{ inputs.issue_number }}`. Do NOT open a pull request yourself — n8n automatically opens the PR from your pushed branch, runs CI and 1M Bedrock review, and handles merge.
 
             Repository-specific rules (if any):
             ${{ inputs.extra_safety_rules }}
 
-      - name: Ensure pull request exists for agent branch
+      - name: Verify agent branch pushed for n8n PR lifecycle
         env:
-          GH_TOKEN: ${{ secrets.AGENT_PR_TOKEN || github.token }}
           ISSUE_NUMBER: ${{ inputs.issue_number }}
-          PASS_NUMBER: ${{ inputs.pass_number }}
         run: |
           branch="agent/issue-${ISSUE_NUMBER}"
-          git fetch origin "$branch" 2>/dev/null || { echo "No remote branch ${branch} pushed; skipping PR creation."; exit 0; }
+          if ! git fetch origin "$branch" 2>/dev/null; then
+            echo "No remote branch ${branch} pushed (agent may have commented/stopped cleanly)."
+            exit 0
+          fi
           ahead=$(git rev-list --count "origin/main..origin/${branch}")
-          if [ "$ahead" -eq 0 ]; then
-            echo "Branch ${branch} has no commits ahead of main; skipping PR creation."
-            exit 0
-          fi
-          existing=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$branch" --state open --json number --jq 'length')
-          if [ "$existing" != "0" ]; then
-            echo "Open PR already exists for ${branch}."
-            exit 0
-          fi
-          title=$(git log -1 --format=%s "origin/${branch}")
-          body=$(git log -1 --format=%b "origin/${branch}")
-          if ! printf '%s' "$body" | grep -qiE "(close[sd]?|fix(e[sd])?|resolve[sd]?)[[:space:]]+#${ISSUE_NUMBER}\b"; then
-            body=$(printf '%s\n\nCloses #%s' "$body" "$ISSUE_NUMBER")
-          fi
-          gh pr create \
-            --repo "$GITHUB_REPOSITORY" \
-            --head "$branch" \
-            --base main \
-            --title "$title" \
-            --body "$body"
+          echo "Branch ${branch} is pushed with ${ahead} commit(s) ahead of main; n8n will open/review the PR on its next poll."
 
       - name: Handle failed coding pass
         if: failure()
