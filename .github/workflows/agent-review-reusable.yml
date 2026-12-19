@@ -16,7 +16,7 @@ on:
       max_turns:
         description: "Maximum Claude Review turns"
         required: false
-        default: 10
+        default: 20
         type: number
       max_passes:
         description: "Maximum automated passes before routing Changes requested to needs-human"

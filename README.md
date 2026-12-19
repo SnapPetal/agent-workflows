@@ -11,7 +11,7 @@ Zero secrets live in this repository. Each consuming repository keeps only thin 
   - OIDC role: `GitHubActionsCodingAgentBedrock` (invoke-only)
   - 3-pass automated limit (`max_passes: 3`): passes 2–3 iterate on existing `agent/issue-<N>` PR comments and CI failures; pass 3 failure escalates to `needs-human`.
 - **Review agent (`agent-review-reusable.yml`)**:
-  - Model: `us.anthropic.claude-sonnet-4-6[1m]` (1M-token context window, `--max-turns 10`)
+  - Model: `us.anthropic.claude-sonnet-4-6[1m]` (1M-token context window, `--max-turns 20`)
   - OIDC role: `GitHubActionsReviewAgentBedrock` (separate read-only review role)
   - Ignores PRs not explicitly tied to a GitHub issue (`require_linked_issue: true`).
   - Verdicts: `Ready to merge`, `Changes requested` (triggers next pass up to `max_passes`, then `needs-human`), or `Human review required` (immediate `needs-human`).
