@@ -25,7 +25,7 @@ on:
       max_turns:
         description: "Maximum Claude Code turns per pass"
         required: false
-        default: 50
+        default: 80
         type: number
       setup_strategy:
         description: "Toolchain setup strategy: mise, pnpm, npm, or none"
@@ -178,7 +178,8 @@ jobs:
             2. Work on branch `agent/issue-${{ inputs.issue_number }}`. If that branch or an open PR already exists (see `/tmp/existing-pr.json`), check out `origin/agent/issue-${{ inputs.issue_number }}` and address all PR review comments and failed CI checks instead of starting over. Never push directly to `main`.
             3. Global safety guardrails: Do NOT modify IAM admin/OIDC policies (`user-access-stack.ts`, `iam-stack.ts`, `github-deploy-access/`), `PersonalDatabaseStack` retention/logical IDs, existing `GenerateSecretString` templates, production secrets/tokens, or `.github/workflows/`. If the issue requires those, stop and post a comment explaining why human action is required.
             4. Verification: ${{ inputs.verify_instructions }}
-            5. Commit and push your changes to `agent/issue-${{ inputs.issue_number }}` with a clear commit message that includes `Closes #${{ inputs.issue_number }}`. Do NOT open a pull request yourself — n8n automatically opens the PR from your pushed branch, runs CI and 1M Bedrock review, and handles merge.
+            5. Keep edits minimal and scoped strictly to the issue—revert any unrelated generated diffs (e.g., untouched diagram/snapshot files like `docs/modulith/*.puml`) before committing.
+            6. As soon as your tests pass, commit and push your changes to `agent/issue-${{ inputs.issue_number }}` with a clear commit message that includes `Closes #${{ inputs.issue_number }}`, then stop immediately. Do NOT open a pull request yourself — n8n automatically opens the PR from your pushed branch, runs CI and Bedrock review, and handles merge.
 
             Repository-specific rules (if any):
             ${{ inputs.extra_safety_rules }}
