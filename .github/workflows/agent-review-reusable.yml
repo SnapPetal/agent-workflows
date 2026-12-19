@@ -329,3 +329,6 @@ jobs:
 
           gh pr merge "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --squash --delete-branch
           echo "Auto-merged low-risk PR #${PR_NUMBER}."
+          if [ -n "$ISSUE_NUMBER" ]; then
+            gh issue close "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --comment "Resolved and auto-merged via PR #${PR_NUMBER}." || true
+          fi
